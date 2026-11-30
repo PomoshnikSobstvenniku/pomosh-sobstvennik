@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощник собственника</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;color:#202936;font-family:Arial,sans-serif}
+header{background:#17365d;color:white;padding:25px 20px}
+header h1{font-size:25px;margin:0 0 8px}
+header p{margin:0;color:#dce7f5}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:white;border-radius:13px;padding:19px;margin-bottom:15px;box-shadow:0 2px 8px #0000000d}
+.card h2{font-size:19px;margin:0 0 12px}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:#1c4777;color:white;font-size:16px;margin-top:9px}
+input{width:100%;padding:13px;border:1px solid #ccd3dc;border-radius:8px;font-size:16px;margin:7px 0 13px}
+label{font-size:14px;color:#596579}
+.result{background:#e8f1fa;padding:15px;border-radius:9px;margin-top:12px;font-weight:bold}
+.small{font-size:12px;color:#777;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Помощник собственника</h1>
+<p>Недвижимость ДНР • Налоги • Регистрация • Сделки</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Добро пожаловать!</h2>
+<p>Инструменты для собственников, продавцов и покупателей недвижимости.</p>
+</div>
+
+<div class="card">
+<h2>Калькулятор налога продавца</h2>
+
+<label>Цена продажи (руб.)</label>
+<input id="sale" type="number" placeholder="Например, 2400000">
+
+<label>Цена покупки (руб.)</label>
+<input id="buy" type="number" placeholder="Например, 1500000">
+
+<label>Имущественный вычет (руб.)</label>
+<input id="deduction" type="number" value="0">
+
+<label>Налоговая ставка (%)</label>
+<input id="rate" type="number" value="13">
+
+<button onclick="tax()">Рассчитать налог</button>
+<div id="taxresult" class="result" style="display:none"></div>
+<p class="small">Предварительный расчёт. Не учитывает все возможные льготы и особенности налогообложения.</p>
+</div>
+
+<div class="card">
+<h2>Калькулятор расходов покупателя</h2>
+
+<label>Цена недвижимости (руб.)</label>
+<input id="price" type="number" placeholder="Введите стоимость">
+
+<label>Госпошлина (руб.)</label>
+<input id="fee" type="number" value="4000">
+
+<label>Нотариальные расходы (руб.)</label>
+<input id="notary" type="number" value="0">
+
+<button onclick="buyer()">Рассчитать расходы</button>
+<div id="buyerresult" class="result" style="display:none"></div>
+</div>
+
+<div class="card">
+<h2>Полезная информация</h2>
+<p>• Налоги при продаже недвижимости</p>
+<p>• Имущественные вычеты</p>
+<p>• Регистрация права собственности</p>
+<p>• Проверка недвижимости перед покупкой</p>
+<p>• Наследство и дарение</p>
+</div>
+
+<div class="card">
+<h2>Помощник собственника</h2>
+<p>Практическая информация для владельцев недвижимости.</p>
+</div>
+
+</main>
+
+<script>
+function tax(){
+let s=Number(document.getElementById('sale').value);
+let b=Number(document.getElementById('buy').value);
+let d=Number(document.getElementById('deduction').value);
+let r=Number(document.getElementById('rate').value);
+let out=document.getElementById('taxresult');
+if(s<=0||r<0||r>100||d<0){
+alert('Проверь введённые данные');return;
+}
+let base=Math.max(0,s-Math.max(b,d));
+let amount=base*r/100;
+out.style.display='block';
+out.innerHTML='Налоговая база: '+base.toLocaleString('ru-RU')+' руб.<br>Предварительный налог: '+amount.toLocaleString('ru-RU')+' руб.';
+}
+function buyer(){
+let p=Number(document.getElementById('price').value);
+let f=Number(document.getElementById('fee').value);
+let n=Number(document.getElementById('notary').value);
+let out=document.getElementById('buyerresult');
+if(p<0||f<0||n<0){alert('Проверь введённые данные');return;}
+out.style.display='block';
+out.innerHTML='Стоимость недвижимости: '+p.toLocaleString('ru-RU')+' руб.<br>Дополнительные расходы: '+(f+n).toLocaleString('ru-RU')+' руб.<br><br>Итого: '+(p+f+n).toLocaleString('ru-RU')+' руб.';
+}
+</script>
+
+</body>
+</html>
