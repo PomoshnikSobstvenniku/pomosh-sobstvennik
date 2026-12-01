@@ -14,103 +14,153 @@ main{padding:18px;max-width:600px;margin:auto}
 .card{background:white;border-radius:13px;padding:19px;margin-bottom:15px;box-shadow:0 2px 8px #0000000d}
 .card h2{font-size:19px;margin:0 0 12px}
 button{width:100%;padding:15px;border:0;border-radius:9px;background:#1c4777;color:white;font-size:16px;margin-top:9px}
-input{width:100%;padding:13px;border:1px solid #ccd3dc;border-radius:8px;font-size:16px;margin:7px 0 13px}
+input,select{width:100%;padding:13px;border:1px solid #ccd3dc;border-radius:8px;font-size:16px;margin:7px 0 13px;background:white}
 label{font-size:14px;color:#596579}
-.result{background:#e8f1fa;padding:15px;border-radius:9px;margin-top:12px;font-weight:bold}
+.result{background:#e8f1fa;padding:15px;border-radius:9px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
 .small{font-size:12px;color:#777;line-height:1.5}
+.hidden{display:none}
 </style>
 </head>
 <body>
-
 <header>
 <h1>Помощник собственника</h1>
-<p>Недвижимость ДНР • Налоги • Регистрация • Сделки</p>
+<p>Налоги, сделки и расходы при операциях с недвижимостью</p>
 </header>
-
 <main>
-
 <div class="card">
 <h2>Добро пожаловать!</h2>
-<p>Инструменты для собственников, продавцов и покупателей недвижимости.</p>
+<p>Выберите нужный расчёт и заполните данные. Калькулятор поможет предварительно оценить налог и расходы.</p>
 </div>
-
 <div class="card">
-<h2>Калькулятор налога продавца</h2>
+<h2>1. Расчёт налога при продаже недвижимости</h2>
 
-<label>Цена продажи (руб.)</label>
-<input id="sale" type="number" placeholder="Например, 2400000">
+Цена продажи, руб.
+Кадастровая стоимость, руб.
+Коэффициент кадастровой стоимости
+Дата приобретения недвижимости
+Дата продажи
+Налоговое резидентство
+<option value="resident">Резидент РФ</option>
+<option value="nonresident">Нерезидент РФ</option>
+</select>
 
-<label>Цена покупки (руб.)</label>
-<input id="buy" type="number" placeholder="Например, 1500000">
+Вид срока владения
+<option value="general">Общий срок владения</option>
+<option value="preferential">Льготный срок владения</option>
+</select>
 
-<label>Имущественный вычет (руб.)</label>
-<input id="deduction" type="number" value="0">
-
-<label>Налоговая ставка (%)</label>
-<input id="rate" type="number" value="13">
-
-<button onclick="tax()">Рассчитать налог</button>
-<div id="taxresult" class="result" style="display:none"></div>
-<p class="small">Предварительный расчёт. Не учитывает все возможные льготы и особенности налогообложения.</p>
+Способ уменьшения налоговой базы
+<option value="expenses">На расходы при покупке</option>
+<option value="deduction">На имущественный вычет</option>
+</select>
+<div id="expensesBlock">
+<label>Расходы на приобретение, руб.</label>
+<input type="number" id="buy" placeholder="Сумма расходов">
+</div>
+<div id="deductionBlock" class="hidden">
+<label>Размер имущественного вычета, руб.</label>
+<input type="number" id="deduction" value="1000000">
 </div>
 
+Рассчитать налог
+
+<div id="taxresult" class="result hidden"></div>
+</div>
 <div class="card">
-<h2>Калькулятор расходов покупателя</h2>
+<h2>2. Расчёт расходов покупателя</h2>
 
-<label>Цена недвижимости (руб.)</label>
-<input id="price" type="number" placeholder="Введите стоимость">
+Цена недвижимости, руб.
+Госпошлина, руб.
+Нотариальные расходы, руб.
+Дополнительные расходы, руб.
+Рассчитать расходы
 
-<label>Госпошлина (руб.)</label>
-<input id="fee" type="number" value="4000">
-
-<label>Нотариальные расходы (руб.)</label>
-<input id="notary" type="number" value="0">
-
-<button onclick="buyer()">Рассчитать расходы</button>
-<div id="buyerresult" class="result" style="display:none"></div>
+<div id="buyerresult" class="result hidden"></div>
 </div>
-
 <div class="card">
 <h2>Полезная информация</h2>
-<p>• Налоги при продаже недвижимости</p>
-<p>• Имущественные вычеты</p>
-<p>• Регистрация права собственности</p>
-<p>• Проверка недвижимости перед покупкой</p>
-<p>• Наследство и дарение</p>
+<p>Налоговые последствия зависят от срока владения, налогового резидентства, способа приобретения недвижимости и других обстоятельств.</p>
+<p class="small">Расчёты являются предварительными. Перед подачей декларации необходимо проверить применимые нормы законодательства и индивидуальные обстоятельства.</p>
 </div>
-
 <div class="card">
 <h2>Помощник собственника</h2>
-<p>Практическая информация для владельцев недвижимости.</p>
+<p>Информация и расчёты для собственников недвижимости.</p>
 </div>
-
 </main>
-
+<script src="calculator.js"></script>
 <script>
-function tax(){
-let s=Number(document.getElementById('sale').value);
-let b=Number(document.getElementById('buy').value);
-let d=Number(document.getElementById('deduction').value);
-let r=Number(document.getElementById('rate').value);
-let out=document.getElementById('taxresult');
-if(s<=0||r<0||r>100||d<0){
-alert('Проверь введённые данные');return;
+const reductionSelect = document.getElementById("reductionType");
+function updateReductionFields(){
+    const expenses = reductionSelect.value === "expenses";
+    document.getElementById("expensesBlock").classList.toggle("hidden", !expenses);
+    document.getElementById("deductionBlock").classList.toggle("hidden", expenses);
 }
-let base=Math.max(0,s-Math.max(b,d));
-let amount=base*r/100;
-out.style.display='block';
-out.innerHTML='Налоговая база: '+base.toLocaleString('ru-RU')+' руб.<br>Предварительный налог: '+amount.toLocaleString('ru-RU')+' руб.';
+reductionSelect.addEventListener("change", updateReductionFields);
+updateReductionFields();
+function tax(){
+    const data = {
+        salePrice: Number(document.getElementById("sale").value),
+        cadastralValue: Number(document.getElementById("cadastralValue").value),
+        cadastralCoefficient: Number(document.getElementById("cadastralCoefficient").value),
+        ownershipStartDate: document.getElementById("ownershipStartDate").value,
+        saleDate: document.getElementById("saleDate").value,
+        residency: document.getElementById("residency").value,
+        ownershipType: document.getElementById("ownershipType").value,
+        reductionType: document.getElementById("reductionType").value,
+        expenses: Number(document.getElementById("buy").value),
+        deduction: Number(document.getElementById("deduction").value)
+    };
+    const output = document.getElementById("taxresult");
+    output.classList.remove("hidden");
+    if(!window.PropertyCalculator){
+        output.textContent = "Ошибка: расчётный модуль calculator.js не загружен.";
+        return;
+    }
+    try{
+        const result = window.PropertyCalculator.calculateSaleTax(data);
+        if(result.error){
+            output.textContent = result.error;
+            return;
+        }
+        output.innerHTML =
+            "<b>Результат расчёта</b><br>" +
+            "Налоговая база: " + Number(result.taxableBase || 0).toLocaleString("ru-RU") + " руб.<br>" +
+            "Налог: " + Number(result.tax || 0).toLocaleString("ru-RU") + " руб.<br>" +
+            (result.warnings && result.warnings.length
+                ? "<br><b>Важные замечания:</b><br>" + result.warnings.map(x => String(x)).join("<br>")
+                : "");
+    }catch(error){
+        output.textContent = "Не удалось выполнить расчёт. Проверьте заполненные данные.";
+    }
 }
 function buyer(){
-let p=Number(document.getElementById('price').value);
-let f=Number(document.getElementById('fee').value);
-let n=Number(document.getElementById('notary').value);
-let out=document.getElementById('buyerresult');
-if(p<0||f<0||n<0){alert('Проверь введённые данные');return;}
-out.style.display='block';
-out.innerHTML='Стоимость недвижимости: '+p.toLocaleString('ru-RU')+' руб.<br>Дополнительные расходы: '+(f+n).toLocaleString('ru-RU')+' руб.<br><br>Итого: '+(p+f+n).toLocaleString('ru-RU')+' руб.';
+    const data = {
+        price: Number(document.getElementById("price").value),
+        fee: Number(document.getElementById("fee").value),
+        notary: Number(document.getElementById("notary").value),
+        additional: Number(document.getElementById("additional").value)
+    };
+    const output = document.getElementById("buyerresult");
+    output.classList.remove("hidden");
+    if(!window.PropertyCalculator){
+        output.textContent = "Ошибка: расчётный модуль calculator.js не загружен.";
+        return;
+    }
+    try{
+        const result = window.PropertyCalculator.calculateBuyerCosts(data);
+        if(result.error){
+            output.textContent = result.error;
+            return;
+        }
+        output.innerHTML =
+            "<b>Расходы покупателя</b><br>" +
+            "Цена недвижимости: " + data.price.toLocaleString("ru-RU") + " руб.<br>" +
+            "Дополнительные расходы: " + Number(result.additionalCosts || 0).toLocaleString("ru-RU") + " руб.<br>" +
+            "<b>Итого: " + Number(result.total || 0).toLocaleString("ru-RU") + " руб.</b>";
+    }catch(error){
+        output.textContent = "Не удалось выполнить расчёт. Проверьте заполненные данные.";
+    }
 }
-<script src="calculator.js"></script>
-
+</script>
 </body>
 </html>
