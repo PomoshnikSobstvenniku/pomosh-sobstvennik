@@ -1,0 +1,227 @@
+/* Помощник собственника
+   Расчётный движок calculator.js
+   Версия 1.0
+*/
+
+(function () {
+  "use strict";
+
+  // Минимальный срок владения
+  const MIN_OWNERSHIP_YEARS = {
+    general: 5,
+    preferential: 3
+  };
+
+  // Ставки НДФЛ для доходов от продажи имущества
+  const TAX_RATES = {
+    resident: [
+      { limit: 2400000, rate: 0.13 },
+      { limit: Infinity, rate: 0.15 }
+    ],
+    nonresident: 0.30
+  };
+
+  function round(value) {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+  }
+
+  function yearsBetween(start, end) {
+    const a = new Date(start);
+    const b = new Date(end);
+
+    if (isNaN(a.getTime()) || isNaN(b.getTime()) || b < a) {
+      return 0;
+    }
+
+    let years = b.getFullYear() - a.getFullYear();
+
+    const anniversary = new Date(a);
+    anniversary.setFullYear(a.getFullYear() + years);
+
+    if (b < anniversary) years--;
+
+    return years;
+  }
+
+  function calculateProgressiveTax(base) {
+    let remaining = Math.max(0, base);
+    let previousLimit = 0;
+    let tax = 0;
+
+    for (const bracket of TAX_RATES.resident) {
+      const taxable = Math.min(
+        remaining,
+        bracket.limit - previousLimit
+      );
+
+      if (taxable > 0) {
+        tax += taxable * bracket.rate;
+        remaining -= taxable;
+      }
+
+      previousLimit = bracket.limit;
+
+      if (remaining <= 0) break;
+    }
+
+    return round(tax);
+  }
+
+  function calculateSaleTax(data) {
+    const salePrice = Number(data.salePrice);
+    const cadastralValue = Number(data.cadastralValue || 0);
+    const cadastralCoefficient =
+      Number(data.cadastralCoefficient ?? 0.7);
+
+    const acquisitionExpenses =
+      Number(data.acquisitionExpenses || 0);
+
+    const deduction = Number(data.deduction || 0);
+
+    const ownershipStartDate = data.ownershipStartDate;
+    const saleDate = data.saleDate;
+
+    const isResident = data.isResident === true;
+    const preferentialTerm = data.preferentialTerm === true;
+
+    const result = {
+      success: false,
+      tax: null,
+      taxBase: null,
+      ownershipYears: null,
+      exempt: false,
+      message: "",
+      warnings: []
+    };
+
+    if (
+      !Number.isFinite(salePrice) ||
+      salePrice <= 0 ||
+      !ownershipStartDate ||
+      !saleDate
+    ) {
+      result.message = "Проверь цену продажи и даты.";
+      return result;
+    }
+
+    if (
+      acquisitionExpenses < 0 ||
+      deduction < 0 ||
+      cadastralValue < 0 ||
+      cadastralCoefficient < 0
+    ) {
+      result.message = "Суммы не могут быть отрицательными.";
+      return result;
+    }
+
+    const ownershipYears = yearsBetween(
+      ownershipStartDate,
+      saleDate
+    );
+
+    result.ownershipYears = ownershipYears;
+
+    const minimumTerm = preferentialTerm
+      ? MIN_OWNERSHIP_YEARS.preferential
+      : MIN_OWNERSHIP_YEARS.general;
+
+    if (ownershipYears >= minimumTerm) {
+      result.success = true;
+      result.exempt = true;
+      result.tax = 0;
+      result.taxBase = 0;
+      result.message =
+        "Минимальный срок владения истёк. Доход освобождается от НДФЛ при соблюдении условий закона.";
+
+      return result;
+    }
+
+    // Доход для расчёта с учётом кадастровой стоимости
+    const cadastralMinimum =
+      cadastralValue * cadastralCoefficient;
+
+    const taxableIncome = Math.max(
+      salePrice,
+      cadastralMinimum
+    );
+
+    // Выбор одного способа уменьшения дохода
+    let reduction = 0;
+
+    if (data.reductionType === "expenses") {
+      reduction = acquisitionExpenses;
+    } else if (data.reductionType === "deduction") {
+      reduction = deduction;
+    } else {
+      result.message =
+        "Выбери способ уменьшения дохода: расходы или вычет.";
+      return result;
+    }
+
+    const taxBase = Math.max(
+      0,
+      taxableIncome - reduction
+    );
+
+    let tax;
+
+    if (isResident) {
+      tax = calculateProgressiveTax(taxBase);
+    } else {
+      tax = round(taxBase * TAX_RATES.nonresident);
+    }
+
+    result.success = true;
+    result.taxBase = round(taxBase);
+    result.tax = tax;
+    result.taxableIncome = round(taxableIncome);
+    result.reduction = round(reduction);
+
+    result.warnings.push(
+      "Расчёт предварительный. Нужно проверить право на вычет, подтверждение расходов и применимость кадастрового коэффициента."
+    );
+
+    if (!isResident) {
+      result.warnings.push(
+        "Для нерезидентов действуют отдельные правила освобождения и вычетов. Проверь применимость конкретных норм."
+      );
+    }
+
+    result.message = "Расчёт выполнен.";
+
+    return result;
+  }
+
+  function calculateBuyerCosts(data) {
+    const price = Number(data.price || 0);
+    const stateFee = Number(data.stateFee || 0);
+    const notary = Number(data.notary || 0);
+    const additional = Number(data.additional || 0);
+
+    const values = [price, stateFee, notary, additional];
+
+    if (values.some(v => !Number.isFinite(v) || v < 0)) {
+      return {
+        success: false,
+        message: "Проверь введённые суммы."
+      };
+    }
+
+    return {
+      success: true,
+      propertyPrice: round(price),
+      stateFee: round(stateFee),
+      notary: round(notary),
+      additional: round(additional),
+      totalExpenses: round(stateFee + notary + additional),
+      total: round(price + stateFee + notary + additional)
+    };
+  }
+
+  // Делаем функции доступными для интерфейса
+  window.PropertyCalculator = {
+    calculateSaleTax,
+    calculateBuyerCosts
+  };
+
+})();
