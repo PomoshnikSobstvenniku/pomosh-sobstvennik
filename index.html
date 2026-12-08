@@ -4,163 +4,548 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Помощник собственника</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f4f7;color:#202936;font-family:Arial,sans-serif}
-header{background:#17365d;color:white;padding:25px 20px}
-header h1{font-size:25px;margin:0 0 8px}
-header p{margin:0;color:#dce7f5}
-main{padding:18px;max-width:600px;margin:auto}
-.card{background:white;border-radius:13px;padding:19px;margin-bottom:15px;box-shadow:0 2px 8px #0000000d}
-.card h2{font-size:19px;margin:0 0 12px}
-button{width:100%;padding:15px;border:0;border-radius:9px;background:#1c4777;color:white;font-size:16px;margin-top:9px}
-input,select{display:block;width:100%;padding:13px;border:1px solid #ccd3dc;border-radius:8px;font-size:16px;margin:7px 0 13px;background:white;color:#202936;min-height:46px}
-label{display:block;font-size:14px;color:#596579}
-.result{background:#e8f1fa;padding:15px;border-radius:9px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
-.small{font-size:12px;color:#777;line-height:1.5}
-.hidden{display:none}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f2f4f7;
+    color: #202936;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #17365d;
+    color: white;
+    padding: 24px 18px;
+}
+
+header h1 {
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    color: #dce7f5;
+    font-size: 14px;
+}
+
+main {
+    max-width: 650px;
+    margin: auto;
+    padding: 16px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.menu button {
+    background: #dce6f1;
+    color: #17365d;
+    padding: 13px 8px;
+    font-size: 14px;
+    margin: 0;
+}
+
+.menu button.active {
+    background: #17365d;
+    color: white;
+}
+
+.card {
+    background: white;
+    border-radius: 13px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.card h2 {
+    font-size: 19px;
+    margin: 0 0 15px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    color: #596579;
+    margin-top: 12px;
+}
+
+input, select {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd3dc;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-top: 6px;
+    background: white;
+    color: #202936;
+    min-height: 46px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    border-radius: 9px;
+    background: #1c4777;
+    color: white;
+    font-size: 16px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.8;
+}
+
+.result {
+    background: #e8f1fa;
+    padding: 15px;
+    border-radius: 9px;
+    margin-top: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.hidden {
+    display: none;
+}
+
+.small {
+    font-size: 12px;
+    color: #777;
+    line-height: 1.5;
+}
+
+.info {
+    background: #fff8e6;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>Помощник собственника</h1>
-<p>Налоги, сделки и расходы при операциях с недвижимостью</p>
+    <h1>Помощник собственника</h1>
+    <p>Недвижимость, ипотека, налоги и расходы при сделках</p>
 </header>
+
 <main>
+
+<div class="menu">
+    <button class="active" onclick="showSection('mortgage', this)">
+        Ипотека 2%
+    </button>
+
+    <button onclick="showSection('tax', this)">
+        Налог продавца
+    </button>
+
+    <button onclick="showSection('buyer', this)">
+        Расходы покупателя
+    </button>
+
+    <button onclick="showSection('about', this)">
+        Информация
+    </button>
+</div>
+
+
+<!-- ИПОТЕКА -->
+
+<section id="mortgage">
+
 <div class="card">
-<h2>Добро пожаловать!</h2>
-<p>Выберите нужный расчёт и заполните данные. Калькулятор поможет предварительно оценить налог и расходы.</p>
+    <h2>Калькулятор ипотеки 2%</h2>
+
+    <label>Стоимость недвижимости, руб.</label>
+    <input type="number" id="homePrice" value="5000000" min="1">
+
+    <label>Первоначальный взнос, руб.</label>
+    <input type="number" id="downPayment" value="1000000" min="0">
+
+    <label>Процентная ставка, % годовых</label>
+    <input type="number" id="mortgageRate" value="2" min="0" max="100" step="0.1">
+
+    <label>Срок кредита, лет</label>
+    <select id="mortgageYears">
+        <option value="5">5 лет</option>
+        <option value="10">10 лет</option>
+        <option value="15" selected>15 лет</option>
+        <option value="20">20 лет</option>
+        <option value="25">25 лет</option>
+        <option value="30">30 лет</option>
+    </select>
+
+    <button onclick="calculateMortgage()">
+        Рассчитать ипотеку
+    </button>
+
+    <div id="mortgageResult" class="result hidden"></div>
+
+    <div class="info">
+        Расчёт предварительный. Фактические условия, максимальная сумма,
+        первоначальный взнос и срок кредитования определяются банком
+        и условиями конкретной программы.
+    </div>
 </div>
+
+</section>
+
+
+<!-- НАЛОГ ПРОДАВЦА -->
+
+<section id="tax" class="hidden">
+
 <div class="card">
-<h2>1. Расчёт налога при продаже недвижимости</h2>
+    <h2>Расчёт налога при продаже недвижимости</h2>
 
-Цена продажи, руб.
-Кадастровая стоимость, руб.
-Коэффициент кадастровой стоимости
-Дата приобретения недвижимости
-Дата продажи
-Налоговое резидентство
-<option value="resident">Резидент РФ</option>
-<option value="nonresident">Нерезидент РФ</option>
-</select>
+    <label>Цена продажи, руб.</label>
+    <input type="number" id="sale" min="1" placeholder="Например, 5000000">
 
-Вид срока владения
-<option value="general">Общий срок владения</option>
-<option value="preferential">Льготный срок владения</option>
-</select>
+    <label>Кадастровая стоимость, руб.</label>
+    <input type="number" id="cadastralValue" min="0" value="0">
 
-Способ уменьшения налоговой базы
-<option value="expenses">На расходы при покупке</option>
-<option value="deduction">На имущественный вычет</option>
-</select>
-<div id="expensesBlock">
-<label>Расходы на приобретение, руб.</label>
-<input type="number" id="buy" placeholder="Сумма расходов">
+    <label>Кадастровый коэффициент</label>
+    <input type="number" id="cadastralCoefficient" min="0" step="0.01" value="0.7">
+
+    <label>Дата приобретения недвижимости</label>
+    <input type="date" id="ownershipStartDate">
+
+    <label>Дата продажи</label>
+    <input type="date" id="saleDate">
+
+    <label>Налоговое резидентство</label>
+    <select id="residency">
+        <option value="resident">Резидент РФ</option>
+        <option value="nonresident">Нерезидент РФ</option>
+    </select>
+
+    <label>Срок владения</label>
+    <select id="ownershipType">
+        <option value="general">Общий срок — 5 лет</option>
+        <option value="preferential">Льготный срок — 3 года</option>
+    </select>
+
+    <label>Способ уменьшения налоговой базы</label>
+    <select id="reductionType" onchange="updateReductionFields()">
+        <option value="expenses">На расходы при покупке</option>
+        <option value="deduction">На имущественный вычет</option>
+    </select>
+
+    <div id="expensesBlock">
+        <label>Подтверждённые расходы на приобретение, руб.</label>
+        <input type="number" id="buy" min="0" value="0">
+    </div>
+
+    <div id="deductionBlock" class="hidden">
+        <label>Размер имущественного вычета, руб.</label>
+        <input type="number" id="deduction" min="0" value="1000000">
+    </div>
+
+    <button onclick="calculateTax()">
+        Рассчитать налог
+    </button>
+
+    <div id="taxresult" class="result hidden"></div>
 </div>
-<div id="deductionBlock" class="hidden">
-<label>Размер имущественного вычета, руб.</label>
-<input type="number" id="deduction" value="1000000">
-</div>
 
-Рассчитать налог
+</section>
 
-<div id="taxresult" class="result hidden"></div>
-</div>
+
+<!-- РАСХОДЫ ПОКУПАТЕЛЯ -->
+
+<section id="buyer" class="hidden">
+
 <div class="card">
-<h2>2. Расчёт расходов покупателя</h2>
+    <h2>Расходы покупателя недвижимости</h2>
 
-Цена недвижимости, руб.
-Госпошлина, руб.
-Нотариальные расходы, руб.
-Дополнительные расходы, руб.
-Рассчитать расходы
+    <label>Стоимость недвижимости, руб.</label>
+    <input type="number" id="price" min="0" placeholder="Например, 4000000">
 
-<div id="buyerresult" class="result hidden"></div>
+    <label>Государственная пошлина, руб.</label>
+    <input type="number" id="fee" min="0" value="0">
+
+    <label>Нотариальные расходы, руб.</label>
+    <input type="number" id="notary" min="0" value="0">
+
+    <label>Дополнительные расходы, руб.</label>
+    <input type="number" id="additional" min="0" value="0">
+
+    <button onclick="calculateBuyer()">
+        Рассчитать расходы
+    </button>
+
+    <div id="buyerresult" class="result hidden"></div>
 </div>
+
+</section>
+
+
+<!-- ИНФОРМАЦИЯ -->
+
+<section id="about" class="hidden">
+
 <div class="card">
-<h2>Полезная информация</h2>
-<p>Налоговые последствия зависят от срока владения, налогового резидентства, способа приобретения недвижимости и других обстоятельств.</p>
-<p class="small">Расчёты являются предварительными. Перед подачей декларации необходимо проверить применимые нормы законодательства и индивидуальные обстоятельства.</p>
+    <h2>Помощник собственника</h2>
+
+    <p>
+        Инструмент для предварительного расчёта расходов,
+        связанных с покупкой и продажей недвижимости.
+    </p>
+
+    <p>
+        В дальнейшем здесь появятся:
+    </p>
+
+    <ul>
+        <li>Каталог квартир Мариуполя.</li>
+        <li>Подбор недвижимости по параметрам.</li>
+        <li>Расширенный расчёт ипотеки 2%.</li>
+        <li>Расчёт материнского капитала.</li>
+        <li>Военная ипотека НИС.</li>
+        <li>Налоговые вычеты покупателя.</li>
+        <li>Расчёт доходности от сдачи недвижимости.</li>
+        <li>Заявка на консультацию и подбор квартиры.</li>
+    </ul>
 </div>
+
+</section>
+
+
 <div class="card">
-<h2>Помощник собственника</h2>
-<p>Информация и расчёты для собственников недвижимости.</p>
+    <p class="small">
+        Все расчёты предварительные. Итоговые условия зависят
+        от законодательства, условий банка и конкретной сделки.
+    </p>
 </div>
+
 </main>
+
+
 <script src="calculator.js"></script>
+
 <script>
-const reductionSelect = document.getElementById("reductionType");
-function updateReductionFields(){
-    const expenses = reductionSelect.value === "expenses";
-    document.getElementById("expensesBlock").classList.toggle("hidden", !expenses);
-    document.getElementById("deductionBlock").classList.toggle("hidden", expenses);
+
+function showSection(section, button) {
+    document.querySelectorAll("main section").forEach(item => {
+        item.classList.add("hidden");
+    });
+
+    document.getElementById(section).classList.remove("hidden");
+
+    document.querySelectorAll(".menu button").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    button.classList.add("active");
 }
-reductionSelect.addEventListener("change", updateReductionFields);
-updateReductionFields();
-function tax(){
-    const data = {
-        salePrice: Number(document.getElementById("sale").value),
-        cadastralValue: Number(document.getElementById("cadastralValue").value),
-        cadastralCoefficient: Number(document.getElementById("cadastralCoefficient").value),
-        ownershipStartDate: document.getElementById("ownershipStartDate").value,
-        saleDate: document.getElementById("saleDate").value,
-        residency: document.getElementById("residency").value,
-        ownershipType: document.getElementById("ownershipType").value,
-        reductionType: document.getElementById("reductionType").value,
-        expenses: Number(document.getElementById("buy").value),
-        deduction: Number(document.getElementById("deduction").value)
-    };
+
+
+function numberValue(id) {
+    return Number(document.getElementById(id).value);
+}
+
+
+// ИПОТЕЧНЫЙ КАЛЬКУЛЯТОР
+
+function calculateMortgage() {
+
+    const price = numberValue("homePrice");
+    const down = numberValue("downPayment");
+    const rate = numberValue("mortgageRate");
+    const years = numberValue("mortgageYears");
+
+    const output = document.getElementById("mortgageResult");
+
+    output.classList.remove("hidden");
+
+    if (
+        !Number.isFinite(price) ||
+        !Number.isFinite(down) ||
+        !Number.isFinite(rate) ||
+        price <= 0 ||
+        down < 0 ||
+        down >= price ||
+        rate < 0 ||
+        years <= 0
+    ) {
+        output.textContent =
+            "Проверь данные. Первоначальный взнос должен быть меньше стоимости недвижимости.";
+        return;
+    }
+
+    const credit = price - down;
+    const months = years * 12;
+    const monthlyRate = rate / 100 / 12;
+
+    let payment;
+
+    if (monthlyRate === 0) {
+        payment = credit / months;
+    } else {
+        payment =
+            credit *
+            monthlyRate *
+            Math.pow(1 + monthlyRate, months) /
+            (Math.pow(1 + monthlyRate, months) - 1);
+    }
+
+    const totalPayments = payment * months;
+    const overpayment = totalPayments - credit;
+
+    const money = value =>
+        Math.round(value).toLocaleString("ru-RU") + " руб.";
+
+    output.innerHTML =
+        "<b>Результат расчёта</b><br><br>" +
+        "Стоимость недвижимости: " + money(price) + "<br>" +
+        "Первоначальный взнос: " + money(down) + "<br>" +
+        "Сумма кредита: " + money(credit) + "<br>" +
+        "Срок кредита: " + years + " лет<br>" +
+        "Процентная ставка: " + rate + "% годовых<br><br>" +
+        "<b>Ежемесячный платёж: " + money(payment) + "</b><br>" +
+        "Общая сумма выплат банку: " + money(totalPayments) + "<br>" +
+        "Переплата по кредиту: " + money(overpayment) + "<br>" +
+        "Первоначальный взнос + выплаты: " +
+        "<b>" + money(down + totalPayments) + "</b>";
+}
+
+
+// НАЛОГ ПРОДАВЦА
+
+function updateReductionFields() {
+
+    const expenses =
+        document.getElementById("reductionType").value === "expenses";
+
+    document.getElementById("expensesBlock")
+        .classList.toggle("hidden", !expenses);
+
+    document.getElementById("deductionBlock")
+        .classList.toggle("hidden", expenses);
+}
+
+
+function calculateTax() {
+
     const output = document.getElementById("taxresult");
     output.classList.remove("hidden");
-    if(!window.PropertyCalculator){
-        output.textContent = "Ошибка: расчётный модуль calculator.js не загружен.";
+
+    if (!window.PropertyCalculator) {
+        output.textContent =
+            "Ошибка: файл calculator.js не загружен.";
         return;
     }
-    try{
-        const result = window.PropertyCalculator.calculateSaleTax(data);
-        if(result.error){
-            output.textContent = result.error;
-            return;
-        }
-        output.innerHTML =
-            "<b>Результат расчёта</b><br>" +
-            "Налоговая база: " + Number(result.taxableBase || 0).toLocaleString("ru-RU") + " руб.<br>" +
-            "Налог: " + Number(result.tax || 0).toLocaleString("ru-RU") + " руб.<br>" +
-            (result.warnings && result.warnings.length
-                ? "<br><b>Важные замечания:</b><br>" + result.warnings.map(x => String(x)).join("<br>")
-                : "");
-    }catch(error){
-        output.textContent = "Не удалось выполнить расчёт. Проверьте заполненные данные.";
-    }
-}
-function buyer(){
+
     const data = {
-        price: Number(document.getElementById("price").value),
-        fee: Number(document.getElementById("fee").value),
-        notary: Number(document.getElementById("notary").value),
-        additional: Number(document.getElementById("additional").value)
+        salePrice: numberValue("sale"),
+        cadastralValue: numberValue("cadastralValue"),
+        cadastralCoefficient: numberValue("cadastralCoefficient"),
+        ownershipStartDate:
+            document.getElementById("ownershipStartDate").value,
+        saleDate:
+            document.getElementById("saleDate").value,
+        isResident:
+            document.getElementById("residency").value === "resident",
+        preferentialTerm:
+            document.getElementById("ownershipType").value === "preferential",
+        reductionType:
+            document.getElementById("reductionType").value,
+        acquisitionExpenses: numberValue("buy"),
+        deduction: numberValue("deduction")
     };
+
+    const result =
+        window.PropertyCalculator.calculateSaleTax(data);
+
+    if (!result.success) {
+        output.textContent = result.message;
+        return;
+    }
+
+    output.innerHTML =
+        "<b>Результат расчёта</b><br>" +
+        "Доход для расчёта: " +
+        Number(result.taxableIncome || 0).toLocaleString("ru-RU") +
+        " руб.<br>" +
+        "Налоговая база: " +
+        Number(result.taxBase || 0).toLocaleString("ru-RU") +
+        " руб.<br>" +
+        "Налог: <b>" +
+        Number(result.tax || 0).toLocaleString("ru-RU") +
+        " руб.</b><br>" +
+        "Срок владения: " + result.ownershipYears + " лет<br>" +
+        (result.warnings.length
+            ? "<br><b>Важные замечания:</b><br>" +
+              result.warnings.map(x => String(x)).join("<br>")
+            : "");
+}
+
+
+// РАСХОДЫ ПОКУПАТЕЛЯ
+
+function calculateBuyer() {
+
     const output = document.getElementById("buyerresult");
     output.classList.remove("hidden");
-    if(!window.PropertyCalculator){
-        output.textContent = "Ошибка: расчётный модуль calculator.js не загружен.";
+
+    if (!window.PropertyCalculator) {
+        output.textContent =
+            "Ошибка: файл calculator.js не загружен.";
         return;
     }
-    try{
-        const result = window.PropertyCalculator.calculateBuyerCosts(data);
-        if(result.error){
-            output.textContent = result.error;
-            return;
-        }
-        output.innerHTML =
-            "<b>Расходы покупателя</b><br>" +
-            "Цена недвижимости: " + data.price.toLocaleString("ru-RU") + " руб.<br>" +
-            "Дополнительные расходы: " + Number(result.additionalCosts || 0).toLocaleString("ru-RU") + " руб.<br>" +
-            "<b>Итого: " + Number(result.total || 0).toLocaleString("ru-RU") + " руб.</b>";
-    }catch(error){
-        output.textContent = "Не удалось выполнить расчёт. Проверьте заполненные данные.";
+
+    const data = {
+        price: numberValue("price"),
+        stateFee: numberValue("fee"),
+        notary: numberValue("notary"),
+        additional: numberValue("additional")
+    };
+
+    const result =
+        window.PropertyCalculator.calculateBuyerCosts(data);
+
+    if (!result.success) {
+        output.textContent = result.message;
+        return;
     }
+
+    const money = value =>
+        Number(value).toLocaleString("ru-RU") + " руб.";
+
+    output.innerHTML =
+        "<b>Результат расчёта</b><br>" +
+        "Стоимость недвижимости: " + money(result.propertyPrice) + "<br>" +
+        "Госпошлина: " + money(result.stateFee) + "<br>" +
+        "Нотариус: " + money(result.notary) + "<br>" +
+        "Дополнительные расходы: " + money(result.additional) + "<br><br>" +
+        "Дополнительные расходы всего: " +
+        money(result.totalExpenses) + "<br>" +
+        "<b>Общая сумма: " + money(result.total) + "</b>";
 }
+
+
+updateReductionFields();
+
 </script>
+
 </body>
 </html>
